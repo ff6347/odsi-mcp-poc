@@ -1,46 +1,36 @@
-# Odis MCPs on Vercel.com
+<!-- ABOUTME: Explains how to deploy one ODIS MCP container per repository on Vercel.
+ABOUTME: Covers image selection, framework configuration, and deployment verification. -->
 
-To deploy the odis berlin-open-data-mcp or datawrapper-mcp on Vercel.com, you can fork the [original repository](https://github.com/technologiestiftung/open-data-mcps) and deploy them from there. To do so you need to add a `vercel.json` file to the root of your repository.
+# Deploy an ODIS MCP on Vercel
+
+Use one container per Git repository and connect each repository to its own Vercel project. If you want to deploy both Berlin Open Data and Datawrapper, repeat these steps in a separate repository for each. You can use the published images without forking the [MCP source repository](https://github.com/technologiestiftung/open-data-mcps).
+
+## 1. Choose an image
+
+Put a `Dockerfile` at the repository root. This repository uses the Berlin Open Data MCP:
+
+```dockerfile
+FROM ghcr.io/technologiestiftung/berlin-open-data-mcp:latest
+EXPOSE 8080
+```
+
+For Datawrapper, use `ghcr.io/technologiestiftung/datawrapper-mcp:latest` instead. For production, replace `latest` with a specific tag from the [published packages](https://github.com/orgs/technologiestiftung/packages?repo_name=open-data-mcps).
+
+## 2. Pin the Container framework
+
+Add `vercel.json` alongside the `Dockerfile`:
 
 ```json
 {
 	"$schema": "https://openapi.vercel.sh/vercel.json",
-	"services": {
-		"berlin-open-data-mcp": {
-			"root": "apps/berlin-open-data-mcp",
-			"runtime": "container"
-		},
-		"datawrapper-mcp": {
-			"root": "apps/datawrapper-mcp",
-			"runtime": "container"
-		}
-	},
-	"rewrites": []
+	"framework": "container"
 }
 ```
 
-What if you don't want to maintain your own fork?
+This selects Vercel's [Container runtime](https://vercel.com/docs/functions/runtimes/container) explicitly. You don't need `services` or `rewrites`: Vercel routes requests directly to the image.
 
-This repository shows how to pull the already built images from GitHub Container Registry (ghcr) into a nearly emtpy Dockerfile and how to configure vercel to use them.
+## 3. Deploy and verify
 
-## Dockerfile
+Import the repository into Vercel and deploy from the repository root. For Berlin Open Data, request `GET /health` on the deployment domain. Expect HTTP 200 and `{"status":"ok","service":"berlin-open-data-mcp"}`.
 
-```Dockerfile
-# Usage of latest is discouraged in production
-FROM ghcr.io/technologiestiftung/open-data-mcps:latest
-EXPOSE 8080
-```
-
-We only need to specify the image. The `EXPOSE` line is optional.
-
-You can find the release tags for both [images here on GitHub](https://github.com/orgs/technologiestiftung/packages?repo_name=open-data-mcps).
-
-## Vercel.json
-
-Take a look at the [vercel.json](vercel.json) file in this repository.
-
-There are three things different from the default vercel.json file:
-
-- `entrypoint` - Instead of using runtime container we use a entrypoint Dockerfile directive to pull the image from ghcr.io.
-- `rewrites` - We use rewrites to map the root path to the MCPs.
-- `transforms` - We use transforms to remove the full path vercel passes to the containers. Without it the Express server in the container does not know how to handle the request to `<protocol>://<domain>/berlin-open-data-mcp/{mcp|health}`
+Configure your MCP client with `https://<deployment-domain>/mcp`. A 404 at `/` is not a health check; use `/health` or initialize an MCP session at `/mcp` instead.
