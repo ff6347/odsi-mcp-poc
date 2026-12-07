@@ -3,37 +3,35 @@
 	"services": {
 		"berlin-open-data-mcp": {
 			"root": "berlin-open-data-mcp",
-			"entrypoint": "Dockerfile",
-			"routes": [
-				{
-					"src": "/berlin-open-data-mcp/(.*)",
-					"transforms": [
-						{
-							"type": "request.path",
-							"op": "set",
-							"args": "/$1"
-						}
-					]
-				}
-			]
+			"entrypoint": "Dockerfile"
 		},
 		"datawrapper-mcp": {
 			"root": "datawrapper-mcp",
-			"entrypoint": "Dockerfile",
-			"routes": [
+			"entrypoint": "Dockerfile"
+		}
+	},
+	"routes": [
+		{
+			"src": "^/berlin-open-data-mcp/mcp$",
+			"transforms": [
 				{
-					"src": "/datawrapper-mcp/(.*)",
-					"transforms": [
-						{
-							"type": "request.path",
-							"op": "set",
-							"args": "/$1"
-						}
-					]
+					"type": "request.path",
+					"op": "set",
+					"args": "/mcp"
+				}
+			]
+		},
+		{
+			"src": "^/datawrapper-mcp/mcp$",
+			"transforms": [
+				{
+					"type": "request.path",
+					"op": "set",
+					"args": "/mcp"
 				}
 			]
 		}
-	},
+	],
 	"rewrites": [
 		{
 			"source": "/berlin-open-data-mcp/(.*)",
