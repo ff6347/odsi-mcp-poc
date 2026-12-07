@@ -37,30 +37,10 @@ You can find the release tags for both [images here on GitHub](https://github.co
 
 ## Vercel.json
 
-```json
-{
-	"$schema": "https://openapi.vercel.sh/vercel.json",
-	"services": {
-		"berlin-open-data-mcp": {
-			"root": "berlin-open-data-mcp",
-			"entrypoint": "Dockerfile"
-		},
-		"datawrapper-mcp": {
-			"root": "datawrapper-mcp",
-			"entrypoint": "Dockerfile"
-		}
-	},
-	"rewrites": [
-		{
-			"source": "/berlin-open-data-mcp/(.*)",
-			"destination": { "service": "berlin-open-data-mcp" }
-		},
-		{
-			"source": "/datawrapper-mcp/(.*)",
-			"destination": { "service": "datawrapper-mcp" }
-		}
-	]
-}
-```
+Take a look at the [vercel.json](vercel.json) file in this repository.
 
-Compared to the `vercel.json` file above, we specify the `entrypoint` to use the Dockerfile in each service.
+There are three things different from the default vercel.json file:
+
+- `entrypoint` - Instead of using runtime container we use a entrypoint Dockerfile directive to pull the image from ghcr.io.
+- `rewrites` - We use rewrites to map the root path to the MCPs.
+- `transforms` - We use transforms to remove the full path vercel passes to the containers. Without it the Express server in the container does not know how to handle the request to `<protocol>://<domain>/berlin-open-data-mcp/{mcp|health}`
