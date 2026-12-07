@@ -50,7 +50,16 @@ You can find the release tags for both [images here on GitHub](https://github.co
 			"entrypoint": "Dockerfile"
 		}
 	},
-	"rewrites": []
+	"rewrites": [
+		{
+			"source": "/berlin-open-data-mcp/(.*)",
+			"destination": { "service": "berlin-open-data-mcp" }
+		},
+		{
+			"source": "/datawrapper-mcp/(.*)",
+			"destination": { "service": "datawrapper-mcp" }
+		}
+	]
 }
 ```
 
