@@ -1,0 +1,14 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"services": {
+		"berlin-open-data-mcp": {
+			"root": "berlin-open-data-mcp",
+			"entrypoint": "Dockerfile"
+		},
+		"datawrapper-mcp": {
+			"root": "datawrapper-mcp",
+			"entrypoint": "Dockerfile"
+		}
+	},
+	"rewrites": []
+}
